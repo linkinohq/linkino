@@ -19,50 +19,118 @@ class SearchResponse(BaseModel):
 
 CHANNELS = [
     {
-        "title": "Menswear Channel",
+        "title": "لباس مردانه شیک",
         "platform": "telegram",
         "url": "https://example.com/menswear",
+        "keywords": ["لباس مردانه", "پوشاک مردانه", "پوشاک آقایان"],
+        "base_score": 85.0,
+    },
+    {
+        "title": "پوشاک مردانه",
+        "platform": "rubika",
+        "url": "https://example.com/mens-fashion",
+        "keywords": ["لباس مردانه", "پوشاک مردانه", "مد مردانه"],
         "base_score": 82.0,
     },
     {
-        "title": "Mens Fashion",
-        "platform": "rubika",
-        "url": "https://example.com/mens-fashion",
+        "title": "فروشگاه لباس مردانه",
+        "platform": "telegram",
+        "url": "https://example.com/mens-shop",
+        "keywords": ["لباس مردانه", "فروش لباس مردانه", "فروشگاه مردانه"],
         "base_score": 78.0,
     },
     {
-        "title": "Mens Clothing Shop",
+        "title": "لباس زنانه مجلسی",
         "platform": "telegram",
-        "url": "https://example.com/mens-shop",
-        "base_score": 74.0,
+        "url": "https://example.com/womenswear",
+        "keywords": ["لباس زنانه", "لباس مجلسی", "پوشاک زنانه"],
+        "base_score": 80.0,
     },
 ]
 
 
-def calculate_score(query: str, title: str, base_score: float) -> float:
-    query_lower = query.lower().strip()
-    title_lower = title.lower().strip()
+def normalize_text(text: str) -> str:
+    text = text.lower().strip()
 
-    if query_lower == title_lower:
-        return min(base_score + 18, 100.0)
+    replacements = {
+        "ي": "ی",
+        "ى": "ی",
+        "ك": "ک",
+    }
 
-    if query_lower in title_lower:
-        return min(base_score + 10, 100.0)
+    for old, new in replacements.items():
+        text = text.replace(old, new)
 
-    query_words = query_lower.split()
+    return " ".join(text.split())
+
+
+def calculate_score(query: str, channel: dict) -> float:
+    query_normalized = normalize_text(query)
+    title_normalized = normalize_text(channel["title"])
+
+    keywords = [
+        normalize_text(keyword)
+        for keyword in channel["keywords"]
+    ]
+
+    score = channel["base_score"]
+
+    if query_normalized == title_normalized:
+        return min(score + 18, 100.0)
+
+    if query_normalized in title_normalized:
+        return min(score + 10, 100.0)
+
+    if query_normalized in keywords:
+        return min(score + 8, 100.0)
+
+    query_words = query_normalized.split()
+
     matched_words = 0
 
     for word in query_words:
-        if word in title_lower:
+        if word in title_normalized:
+            matched_words += 1
+        elif any(word in keyword for keyword in keywords):
             matched_words += 1
 
-    if matched_words == len(query_words) and matched_words > 1:
-        return min(base_score + 8, 100.0)
+    if matched_words == len(query_words) and len(query_words) > 1:
+        return min(score + 7, 100.0)
 
     if matched_words > 0:
-        return min(base_score + 3, 100.0)
+        return min(score + 3, 100.0)
 
-    return base_score
+    return score
+
+
+def is_relevant(query: str, channel: dict) -> bool:
+    query_normalized = normalize_text(query)
+    query_words = query_normalized.split()
+
+    title = normalize_text(channel["title"])
+
+    keywords = [
+        normalize_text(keyword)
+        for keyword in channel["keywords"]
+    ]
+
+    searchable_text = " ".join([title] + keywords)
+
+    if query_normalized in searchable_text:
+        return True
+
+    if len(query_words) == 1:
+        return query_words[0] in searchable_text
+
+    matched_words = 0
+
+    for word in query_words:
+        if word in searchable_text:
+            matched_words += 1
+
+    match_ratio = matched_words / len(query_words)
+
+    return match_ratio >= 0.75
 
 
 @app.get("/")
@@ -83,31 +151,24 @@ def health():
 
 @app.get("/search", response_model=SearchResponse)
 def search(q: str):
-    query = q.strip()
+    query = normalize_text(q)
 
     results = []
 
     for channel in CHANNELS:
-        title_lower = channel["title"].lower()
+        if not is_relevant(query, channel):
+            continue
 
-        if query.lower() in title_lower or any(
-            word in title_lower
-            for word in query.lower().split()
-        ):
-            score = calculate_score(
-                query,
-                channel["title"],
-                channel["base_score"],
-            )
+        score = calculate_score(query, channel)
 
-            results.append(
-                SearchResult(
-                    title=channel["title"],
-                    platform=channel["platform"],
-                    url=channel["url"],
-                    score=score,
-                )
+        results.append(
+            SearchResult(
+                title=channel["title"],
+                platform=channel["platform"],
+                url=channel["url"],
+                score=score,
             )
+        )
 
     results.sort(
         key=lambda item: item.score,
