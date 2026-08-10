@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+﻿from fastapi import FastAPI
 from pydantic import BaseModel
 
 app = FastAPI(title="Linkino API")
@@ -17,11 +17,33 @@ class SearchResponse(BaseModel):
     results: list[SearchResult]
 
 
+CHANNELS = [
+    SearchResult(
+        title="Menswear Channel",
+        platform="telegram",
+        url="https://example.com/menswear",
+        score=92.0,
+    ),
+    SearchResult(
+        title="Mens Fashion",
+        platform="rubika",
+        url="https://example.com/mens-fashion",
+        score=87.0,
+    ),
+    SearchResult(
+        title="Mens Clothing Shop",
+        platform="telegram",
+        url="https://example.com/mens-shop",
+        score=81.0,
+    ),
+]
+
+
 @app.get("/")
 def root():
     return {
         "message": "Hello Linkino",
-        "status": "running"
+        "status": "running",
     }
 
 
@@ -29,23 +51,24 @@ def root():
 def health():
     return {
         "status": "ok",
-        "service": "linkino"
+        "service": "linkino",
     }
 
 
 @app.get("/search", response_model=SearchResponse)
 def search(q: str):
-    results = [
-        SearchResult(
-            title="نمونه کانال لباس مردانه",
-            platform="telegram",
-            url="https://example.com/channel",
-            score=92.0
-        )
-    ]
+    query = q.strip().lower()
+
+    results = []
+
+    for channel in CHANNELS:
+        if query in channel.title.lower():
+            results.append(channel)
+
+    results.sort(key=lambda item: item.score, reverse=True)
 
     return SearchResponse(
         query=q,
         total=len(results),
-        results=results
+        results=results,
     )
