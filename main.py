@@ -22,14 +22,14 @@ CHANNELS = [
         "title": "لباس مردانه شیک",
         "platform": "telegram",
         "url": "https://example.com/menswear",
-        "keywords": ["لباس مردانه", "پوشاک مردانه", "پوشاک آقایان"],
+        "keywords": ["لباس مردانه", "پوشاک مردانه", "پوشاک آقایان", "مد مردانه"],
         "base_score": 85.0,
     },
     {
         "title": "پوشاک مردانه",
         "platform": "rubika",
         "url": "https://example.com/mens-fashion",
-        "keywords": ["لباس مردانه", "پوشاک مردانه", "مد مردانه"],
+        "keywords": ["لباس مردانه", "پوشاک مردانه", "مد مردانه", "آقایان"],
         "base_score": 82.0,
     },
     {
@@ -40,11 +40,88 @@ CHANNELS = [
         "base_score": 78.0,
     },
     {
+        "title": "استایل مردانه و پوشاک آقایان",
+        "platform": "telegram",
+        "url": "https://example.com/mens-style",
+        "keywords": ["استایل مردانه", "پوشاک آقایان", "مد مردانه", "لباس مردانه"],
+        "base_score": 76.0,
+    },
+    {
         "title": "لباس زنانه مجلسی",
         "platform": "telegram",
         "url": "https://example.com/womenswear",
         "keywords": ["لباس زنانه", "لباس مجلسی", "پوشاک زنانه"],
         "base_score": 80.0,
+    },
+    {
+        "title": "مد و استایل زنانه",
+        "platform": "rubika",
+        "url": "https://example.com/womens-fashion",
+        "keywords": ["مد زنانه", "استایل زنانه", "پوشاک زنانه"],
+        "base_score": 77.0,
+    },
+    {
+        "title": "کفش و کتانی اسپرت",
+        "platform": "telegram",
+        "url": "https://example.com/shoes",
+        "keywords": ["کفش", "کتانی", "کفش اسپرت", "کتانی مردانه"],
+        "base_score": 75.0,
+    },
+    {
+        "title": "کیف و کفش زنانه",
+        "platform": "rubika",
+        "url": "https://example.com/bags-shoes",
+        "keywords": ["کیف", "کفش زنانه", "اکسسوری زنانه"],
+        "base_score": 73.0,
+    },
+    {
+        "title": "لوازم آرایشی و زیبایی",
+        "platform": "telegram",
+        "url": "https://example.com/beauty",
+        "keywords": ["آرایشی", "لوازم آرایشی", "زیبایی", "مراقبت پوست"],
+        "base_score": 79.0,
+    },
+    {
+        "title": "تکنولوژی و موبایل",
+        "platform": "telegram",
+        "url": "https://example.com/tech",
+        "keywords": ["موبایل", "گوشی", "تکنولوژی", "لوازم دیجیتال"],
+        "base_score": 84.0,
+    },
+    {
+        "title": "غذا و آشپزی",
+        "platform": "rubika",
+        "url": "https://example.com/food",
+        "keywords": ["غذا", "آشپزی", "دستور غذا", "آشپزی ایرانی"],
+        "base_score": 72.0,
+    },
+    {
+        "title": "دکوراسیون و خانه",
+        "platform": "telegram",
+        "url": "https://example.com/home",
+        "keywords": ["دکوراسیون", "خانه", "دکور منزل", "طراحی داخلی"],
+        "base_score": 74.0,
+    },
+    {
+        "title": "ورزش و بدنسازی",
+        "platform": "rubika",
+        "url": "https://example.com/fitness",
+        "keywords": ["ورزش", "بدنسازی", "فیتنس", "تمرین"],
+        "base_score": 76.0,
+    },
+    {
+        "title": "سفر و گردشگری ایران",
+        "platform": "telegram",
+        "url": "https://example.com/travel",
+        "keywords": ["سفر", "گردشگری", "ایران", "تور"],
+        "base_score": 71.0,
+    },
+    {
+        "title": "اخبار و فناوری",
+        "platform": "rubika",
+        "url": "https://example.com/news-tech",
+        "keywords": ["اخبار", "فناوری", "تکنولوژی", "خبر"],
+        "base_score": 70.0,
     },
 ]
 
@@ -85,7 +162,6 @@ def calculate_score(query: str, channel: dict) -> float:
         return min(score + 8, 100.0)
 
     query_words = query_normalized.split()
-
     matched_words = 0
 
     for word in query_words:
